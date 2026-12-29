@@ -70,11 +70,11 @@ fn extra_forbidden_roots(env: &impl Fn(&str) -> Option<OsString>) -> Vec<PathBuf
         if let Some(data) = data {
             // Dev builds write a desktop entry and its hicolor icons into the XDG data dir
             // (apps/filmcraft/src/dev_icon.rs); a Nightly profile is never inside them.
-            roots.push(data.join("applications").join("ai.storyteller.filmcraft.desktop"));
+            roots.push(data.join("applications").join("sankasi-movie.desktop"));
             roots.push(data.join("icons").join("hicolor"));
         }
         if let Some(home) = home {
-            roots.push(home.join(".var/app/ai.storyteller.filmcraft"));
+            roots.push(home.join(".var/app/sankasi-movie"));
         }
         roots
     }
@@ -84,8 +84,8 @@ fn extra_forbidden_roots(env: &impl Fn(&str) -> Option<OsString>) -> Vec<PathBuf
         let mut roots = vec![PathBuf::from("/Applications/FilmCraft.app")];
         if let Some(home) = non_empty_abs_env(env, "HOME") {
             let library = home.join("Library");
-            roots.push(library.join("Preferences/ai.storyteller.filmcraft.plist"));
-            roots.push(library.join("Saved Application State/ai.storyteller.filmcraft.savedState"));
+            roots.push(library.join("Preferences/sankasi-movie.plist"));
+            roots.push(library.join("Saved Application State/sankasi-movie.savedState"));
             roots.push(home.join("Applications/FilmCraft.app"));
         }
         roots
@@ -184,17 +184,17 @@ mod tests {
             assert!(roots.contains(&PathBuf::from("/usr/bin/filmcraft")));
             assert!(roots.contains(&PathBuf::from("/usr/local/bin/filmcraft")));
             assert!(roots.contains(&PathBuf::from("/opt/filmcraft")));
-            assert!(roots.contains(&fixture.root.join("xdg-data/applications/ai.storyteller.filmcraft.desktop")));
+            assert!(roots.contains(&fixture.root.join("xdg-data/applications/sankasi-movie.desktop")));
             assert!(roots.contains(&fixture.root.join("xdg-data/icons/hicolor")));
-            assert!(roots.contains(&home.join(".var/app/ai.storyteller.filmcraft")));
+            assert!(roots.contains(&home.join(".var/app/sankasi-movie")));
         }
 
         #[cfg(target_os = "macos")]
         {
             assert!(roots.contains(&PathBuf::from("/Applications/FilmCraft.app")));
             assert!(roots.contains(&home.join("Applications/FilmCraft.app")));
-            assert!(roots.contains(&home.join("Library/Preferences/ai.storyteller.filmcraft.plist")));
-            assert!(roots.contains(&home.join("Library/Saved Application State/ai.storyteller.filmcraft.savedState")));
+            assert!(roots.contains(&home.join("Library/Preferences/sankasi-movie.plist")));
+            assert!(roots.contains(&home.join("Library/Saved Application State/sankasi-movie.savedState")));
         }
 
         #[cfg(target_os = "windows")]
