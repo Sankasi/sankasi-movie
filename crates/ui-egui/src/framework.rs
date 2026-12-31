@@ -101,7 +101,9 @@ pub fn install(ctx: &Context, app_id: &str, services: HostServices, frame: Decis
     // The main window opens on X11 wherever `prefer_x11` holds (`AppSpec::prefer_x11_for_drops`), XWayland included.
     // `Backend::from_env` says Wayland whenever `WAYLAND_DISPLAY` is set, and the runtime then keeps floating panels
     // inside the main window, though this X11 window reports its position and could give them OS windows of their own.
-    let backend = if craft::host::target::prefer_x11() { Backend::X11 } else { Backend::from_env() };
+    // A real Wayland session wins over the X11 drop preference (XWayland sets DISPLAY too).
+    let wayland = std::env::var_os("WAYLAND_DISPLAY").is_some_and(|v| !v.is_empty());
+    let backend = if craft::host::target::prefer_x11() && !wayland { Backend::X11 } else { Backend::from_env() };
     let spec = InstallSpec::new(ShellInfo::default().backend(backend), Arc::new(SystemWindows))
         .system(SystemReader::start(move || wake.request_repaint()))
         .clipboard(clipboard)

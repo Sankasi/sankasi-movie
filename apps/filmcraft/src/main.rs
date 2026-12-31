@@ -508,6 +508,13 @@ fn native_options(agent: bool) -> eframe::NativeOptions {
     let mut spec = craft::ui::shell::app::AppSpec::new(filmcraft_ui_egui::os_window::app_id(), filmcraft_ui_egui::os_window::name(), defaults)
         .frame(frame_decision())
         .prefer_x11_for_drops();
+    // Sankasi is Wayland only: XWayland sets DISPLAY too, so `prefer_x11_for_drops` would open
+    // the window on X11, where it carries no Wayland app id and the window list never sees
+    // `sankasi-movie`. A real Wayland session always wins over the X11 drop preference.
+    if std::env::var_os("WAYLAND_DISPLAY").is_some_and(|v| !v.is_empty()) {
+        spec.prefer_x11 = false;
+        spec.shell_info.backend = craft::host::target::Backend::Wayland;
+    }
     if leaves_icon_to_bundle(std::env::current_exe().ok().as_deref()) {
         // Unset, eframe would give the window its own default icon.
         spec.icon = Some(Arc::new(egui::IconData::default()));
