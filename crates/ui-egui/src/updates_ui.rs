@@ -436,6 +436,7 @@ mod tests {
         };
         frame(&mut app, vec![]);
         let output = frame(&mut app, vec![]);
+        let output = frame(&mut app, vec![]);
         let link = craft::update::stack_dialogs::UpdateWords::default().whats_new.as_str().to_owned();
         fn position(shape: &egui::Shape, link: &str) -> Option<egui::Pos2> {
             match shape {
