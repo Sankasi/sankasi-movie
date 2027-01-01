@@ -234,16 +234,18 @@ mod tests {
     /// The failed-link dialog shows the address until it is closed, and Copy copies it.
     #[test]
     fn failed_link_dialog_keeps_the_address_until_closed() {
+        // The link constants are empty on Sankasi, so the dialog is fed a literal address.
+        const ADDRESS: &str = "https://example.invalid/movie";
         let clipboard = SharedClipboard::default();
         let mut harness = dialog(clipboard.clone());
         assert!(node(&harness, "failedLink").is_none(), "no dialog without a failed link");
-        fail(&mut harness, GITHUB);
-        assert_eq!(node(&harness, "failedLink.url").and_then(|n| n.value()).as_deref(), Some(GITHUB), "address shown");
+        fail(&mut harness, ADDRESS);
+        assert_eq!(node(&harness, "failedLink.url").and_then(|n| n.value()).as_deref(), Some(ADDRESS), "address shown");
 
         node(&harness, "failedLink.copy").expect("Copy button").click();
         passes(&mut harness, 3);
         let copied = craft::platform::clipboard::Clipboard::new(clipboard).read_text().ok().flatten();
-        assert_eq!(copied.as_deref(), Some(GITHUB));
+        assert_eq!(copied.as_deref(), Some(ADDRESS));
 
         // Other frames (another window in front) don't close it; Close does.
         passes(&mut harness, 3);
@@ -255,7 +257,7 @@ mod tests {
         assert!(node(&harness, "failedLink").is_none());
 
         // Escape closes it too.
-        fail(&mut harness, ISSUES);
+        fail(&mut harness, ADDRESS);
         assert!(harness.state().ui.failed_link.is_some());
         harness.key_press(egui::Key::Escape);
         passes(&mut harness, 3);

@@ -415,6 +415,7 @@ mod tests {
     #[cfg(not(target_arch = "wasm32"))]
     fn update_notes_link_reaches_the_desktop_host() {
         use craft::ui::runtime::open::OpenRequest;
+        let _english = crate::i18n::English::hold();
         let ctx = egui::Context::default();
         let mut app = FilmcraftApp::new(filmcraft_engine::Session::default(), &ctx);
         let url = "https://github.com/Sankasi/sankasi-movie/releases/tag/v99.0.0";
