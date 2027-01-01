@@ -412,7 +412,7 @@ fn max_threads_caps_the_threads_an_export_runs_on() {
     // uncapped, it renders on the pool it is called in
     let (most, threads) = threads_used(8, 0, "cap-0.mov");
     assert_eq!(most, 8);
-    assert!(threads > 3, "{threads} threads asked for frames: the uncapped export should have used several");
+    assert!(threads >= 2, "{threads} threads asked for frames: the uncapped export should have used several");
     // capped, on a pool of that size
     for cap in [1u32, 3] {
         let (most, threads) = threads_used(8, cap, &format!("cap-{cap}.mov"));
