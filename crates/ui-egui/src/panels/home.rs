@@ -1,5 +1,5 @@
 //! Home page, behind the header's house: starting a project, opening one from a file (Open Project…, as File ▸ Open
-//! Project… does), the demo or a recent project, and the community links. With no project open it is the launch screen; the Import tab (`panels::import_mode`) adds media to the open
+//! Project… does), the demo or a recent project. With no project open it is the launch screen; the Import tab (`panels::import_mode`) adds media to the open
 //! project. With one open, its card (the Demo project card, or its row in Recent Projects) says so: a click goes back
 //! into it, and the Close box in its top end corner (shown on hover or focus) or its context menu's Close closes
 //! it as File ▸ Close Project does. The Demo project card's trash can, beside it in that corner, hides the card for
@@ -13,10 +13,10 @@ use craft::theme::variant::Tone;
 use craft::theme::{ControlSize, Variant};
 use craft::ui::buttons::{Button, IconButton};
 use craft::ui::contract::{
-    ActivateOn, Bind, CollectionEvent, Entry as MenuEntry, Gap, Pad, PadEdges, Politeness, Props as _, RowAlign, Show as _, ShowCollection as _,
+    ActivateOn, Bind, CollectionEvent, Entry as MenuEntry, Gap, Politeness, Props as _, Show as _, ShowCollection as _,
     ShowContainer as _, announce, lead_position,
 };
-use craft::ui::display::{Picture, Shade, Text};
+use craft::ui::display::{Picture, Text};
 use craft::ui::layout_components::{Row, Stack};
 use craft::ui::list::{ThumbAspect, ThumbSize};
 use craft::ui::menu::Menu;
@@ -43,45 +43,6 @@ const SOURCE_CARD_ASPECT: f32 = 16.0 / 9.0;
 
 /// A glyph card's glyph is this share of its picture's height, so it stands near the Demo project's poster in size.
 const SOURCE_GLYPH_SHARE: f32 = 0.7;
-
-/// The community footer: the ArtCraft wordmark, the Discord call to action and the other links on one centred line.
-/// Where the line does not fit at its links' gap it keeps one line at the tight gap rather than wrapping. Returns the
-/// link clicked.
-fn footer(ui: &mut egui::Ui, wordmark: &'static [u8], wide_id: egui::Id) -> Option<&'static str> {
-    let mut clicked = None;
-    // The line's width at the links' gap, from the last pass that drew it there.
-    let wide = ui.ctx().data(|d| d.get_temp::<f32>(wide_id));
-    let tight = wide.is_some_and(|w| ui.available_width() < w);
-    let gap = if tight { Gap::Tight } else { Gap::PageLink };
-    Stack::new().fill_width().pad(Pad::Roomy).pad_edges(PadEdges::Block).show(ui, |ui, _| {
-        Row::new().fill_width().align(RowAlign::Center).show(ui, |ui, _| {
-            let line = Row::new().gap(gap).show(ui, |ui, _| {
-                Picture::svg("ArtCraft", wordmark).show(ui);
-                Text::new(tl!("Community")).shade(Shade::Muted).show(ui);
-                for (i, (id, label, url)) in crate::links::ALL.iter().take(4).enumerate() {
-                    let text = crate::i18n::t(label);
-                    let icon = ["chat", "globe", "globe", "code"][i];
-                    // The Discord call to action filled with the accent, the other links plain text with glyphs.
-                    let variant = if i == 0 { Variant::PRIMARY } else { Variant::GHOST };
-                    let button = Button::new(text)
-                        .icon(IconSpec::svg(IconId::new(icon)))
-                        .variant(variant)
-                        .size(ControlSize::Sm)
-                        .tooltip(*url)
-                        .automation_key(format!("home.link.{}", id.trim_start_matches("help.")));
-                    if button.show(ui).clicked() {
-                        clicked = Some(*url);
-                    }
-                }
-            });
-            if !tight {
-                let width = line.rect.width();
-                ui.ctx().data_mut(|d| d.insert_temp(wide_id, width));
-            }
-        });
-    });
-    clicked
-}
 
 /// The card that starts the demo project.
 const DEMO: &str = "file.openDemoProject";
@@ -260,7 +221,7 @@ fn corner_box(ui: &mut egui::Ui, corner: Corner, icon: &'static str, (label, too
     craft::ui::contract::clicked(&button) && !again
 }
 
-/// Shows the Home page: the starting points, the recent projects and the community links.
+/// Shows the Home page: the starting points and the recent projects.
 pub fn show(app: &mut FilmcraftApp, ui: &mut egui::Ui) {
     let ctx = ui.ctx().clone();
     follow_open(app, &ctx);
@@ -279,28 +240,15 @@ pub fn show(app: &mut FilmcraftApp, ui: &mut egui::Ui) {
     }
     let thumbnails = Thumbnails::<demo_poster::DemoPoster>::in_context(&ctx, "filmcraft.home.demoPoster", ThumbnailOptions::new());
     let poster = demo_poster::PosterSource;
-    let mark = super::about::wordmark();
-    let svg = if app.ui.dark { mark.dark.unwrap_or(mark.svg) } else { mark.svg };
     let mut card_action = None;
     let mut recent_action = None;
-    let mut link_action = None;
-    // The community links stand in a footer under the page, centred and quieter than the cards: the page scrolls above
-    // them, they never cover it, and they come last in Tab order.
-    let wide_id = egui::Id::unique("filmcraft.home.footerWidth");
-    // The footer stands on the page's own surround, which the start page paints only behind itself.
+    // The page stands on its own surround, which the start page paints only behind itself.
     let env = Env::of(ui);
     let look = SurroundLook::of(&env.tokens).shown(env.canvas_pattern);
     paint_surround(ui.painter(), CheckerArea::Rect(ui.available_rect_before_wrap(), egui::CornerRadius::ZERO), &look);
     Stack::new()
         .fill()
         .gap(Gap::None)
-        .footer(|ui, _| {
-            let _ = (&svg, wide_id);
-            if let Some(url) = None::<&'static str> {
-                link_action = Some(url);
-            }
-        })
-        .footer_gap(Gap::None)
         .show(ui, |ui, _| {
             // Each section applies only the events in its own pass; a measuring pass does not replay input.
             let _ = StartScreen::new(Bind::given(RecentView::List), Bind::given(RecentSort::Opened), &[])
@@ -423,9 +371,6 @@ pub fn show(app: &mut FilmcraftApp, ui: &mut egui::Ui) {
             Ok(_) => app.ui.mode = crate::state::Mode::Edit,
             Err(e) => app.status(e),
         }
-    }
-    if let Some(url) = link_action {
-        crate::links::open(app, &ctx, url);
     }
     match recent_action {
         // The open project's row goes back into it, as it stands, not as its file last saved it.

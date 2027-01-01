@@ -48,7 +48,7 @@ pub fn url_for(command: &str) -> Option<&'static str> {
 /// What a Help menu item does, shown when the pointer rests on it: just the address a link opens
 /// in the web browser, or what an item that stays inside FilmCraft does.
 pub fn menu_hint(command: &str) -> Option<String> {
-    let url = if command == "help.filmcraftHelp" { Some(crate::panels::keyboard::HELP_URL) } else { url_for(command) };
+    let url = url_for(command);
     if let Some(url) = url {
         return Some(url.to_string());
     }
@@ -57,8 +57,8 @@ pub fn menu_hint(command: &str) -> Option<String> {
             "help.revealLogFiles" => tl!("Saves this session's log and shows it in your file manager."),
             "help.systemCompatibilityReport" => tl!("Shows a report on this computer."),
             "help.systemInfo" => tl!("Shows this computer's details to copy into a bug report."),
-            "app.about" => tl!("Shows the version, community links and credits in a Movie window."),
-            "app.checkForUpdates" => tl!("Looks for a newer Movie release and offers to update."),
+            "app.about" => tl!("Shows the version and credits in a Movie window."),
+            "app.checkForUpdates" => tl!("Updates come through the Sankasi software sources."),
             _ => return None,
         }
         .to_string(),
@@ -158,11 +158,18 @@ mod tests {
     use super::*;
 
     #[test]
-    fn urls_follow_the_sankasi_scheme() {
-        assert_eq!(APP_PAGE, "https://github.com/Sankasi/sankasi-movie");
-        assert_eq!(GITHUB, "https://github.com/Sankasi/sankasi-movie");
-        assert!(ALL.iter().all(|(id, _, u)| id.starts_with("help.") && u.starts_with("https://")));
-        assert_eq!(url_for("help.discord"), Some(DISCORD));
+    fn no_external_links_are_built_in() {
+        // Sankasi ships no community, website or repository links: every link constant is empty
+        // and no link command is registered, so nothing opens a browser without a click on a
+        // link that is actually shown.
+        assert_eq!(DISCORD, "");
+        assert_eq!(WEBSITE, "");
+        assert_eq!(APP_PAGE, "");
+        assert_eq!(GITHUB, "");
+        assert_eq!(ISSUES, "");
+        assert_eq!(LINED_SCRIPT_HELP, "");
+        assert!(ALL.is_empty());
+        assert_eq!(url_for("help.discord"), None);
         assert_eq!(url_for("help.nope"), None);
     }
 
@@ -298,7 +305,7 @@ mod tests {
         }
         for (id, tip) in &rows {
             let tip = tip.as_deref().unwrap_or_else(|| panic!("{id} has no hover hint"));
-            let link = url_for(id).is_some() || id == "help.filmcraftHelp";
+            let link = url_for(id).is_some();
             assert_eq!(tip.starts_with("https://"), link, "{id}: {tip}");
         }
         assert_eq!(menu_hint("edit.undo"), None);

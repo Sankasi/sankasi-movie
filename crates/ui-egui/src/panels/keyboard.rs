@@ -23,7 +23,7 @@
 //! | `textPanel.*` | Text panel transcript: word / line / segment navigation and selection, Delete, Ripple Delete, Show Program Transcript | (Text) |
 //! | `mixer.showHideTracks` / `mixer.meterInputOnly` | Audio Track Mixer: Show/Hide Tracks / Meter Input(s) Only | Cmd+Alt+T / Ctrl+Shift+I (Audio Track Mixer) |
 //! | `graphics.beginTextEditing` | Begin Text Editing for a Graphic Layer | Cmd+Alt+' |
-//! | `help.filmcraftHelp` | Help (Premiere Help…) | F1 |
+//! | `help.filmcraftHelp` | Keyboard Shortcuts dialog | F1 |
 //! | `app.quit` | Quit | Cmd+Q |
 
 use filmcraft_project::marked_end;
@@ -141,8 +141,7 @@ pub const COMMANDS: &[UiCommand] = &[
     uic!("view.fullScreenProgram", "Full Screen Program Monitor", ["View"], Some("Ctrl+`")),
 ];
 
-/// Movie's documentation (Help ▸ Movie Help…, F1).
-pub const HELP_URL: &str = "";
+/// F1 opens the Keyboard Shortcuts dialog (the `help.filmcraftHelp` command).
 
 pub(super) const HEIGHT_STEP: f32 = 12.0;
 pub(crate) const MIN_TRACK_H: f32 = 24.0;
@@ -232,10 +231,7 @@ pub fn route(app: &mut FilmcraftApp, ctx: &egui::Context, id: &str, params: &Val
         "mixer.showHideTracks" => Ok(crate::panels::mixer::show_hide::open(app)),
         "mixer.meterInputOnly" => crate::panels::mixer::set_meter_input_only(app, params),
         "graphics.beginTextEditing" => begin_text_editing(app),
-        "help.filmcraftHelp" => {
-            crate::links::open(app, ctx, HELP_URL);
-            Ok(json!({"url": HELP_URL}))
-        }
+        "help.filmcraftHelp" => crate::panels::shortcuts::open(app, ctx),
         "app.quit" => {
             ctx.send_viewport_cmd(egui::ViewportCommand::Close);
             Ok(Value::Null)
