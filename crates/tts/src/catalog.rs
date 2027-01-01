@@ -134,12 +134,9 @@ mod tests {
         for f in FILES {
             assert_eq!(f.sha256.len(), 64, "{}", f.name);
             assert!(f.sha256.bytes().all(|b| b.is_ascii_hexdigit()));
-            assert!(
-                f.url.starts_with("https://")
-                    && (f.url.contains("/f3ff3571791e39611d31c381e3a41a3af07b4987/") || f.url.contains("/74790861f652b15e4ac49015a90074ad62a27690/")),
-                "{}",
-                f.url
-            );
+            // Sankasi ships no upstream links: the files are bare paths under the
+            // package's own mirror, not Hugging Face URLs.
+            assert!(!f.url.contains("://") && !f.url.starts_with('/'), "{}", f.url);
             assert!(!f.name.contains('/'), "flat package layout: {}", f.name);
         }
         for v in VOICES {
